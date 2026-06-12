@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STAFIM FLUX — Écran Z1</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary:       #6C63FF;
+  --primary-dark:  #4B44CC;
+  --primary-light: #EEF0FF;
+  --bg:            #F0F2FF;
+  --surface:       #FFFFFF;
+  --text:          #1A1A2E;
+  --text2:         #6B7280;
+  --text3:         #9CA3AF;
+  --border:        #E5E7EB;
+  --ok:            #10B981;
+  --ok-bg:         #D1FAE5;
+  --warn:          #F59E0B;
+  --warn-bg:       #FEF3C7;
+  --danger:        #EF4444;
+  --danger-bg:     #FEE2E2;
+  --radius:        16px;
+  --radius-sm:     10px;
+  --shadow:        0 2px 12px rgba(108,99,255,0.08);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* TOPBAR */
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: var(--shadow);
+}
+.topbar-logo { font-size: 20px; font-weight: 700; color: var(--primary); letter-spacing: -0.5px; }
+.topbar-logo span { color: var(--text3); font-weight: 400; font-size: 14px; margin-left: 6px; }
+.topbar-badge {
+  background: var(--primary-light); color: var(--primary);
+  font-size: 11px; font-weight: 700; padding: 4px 14px; border-radius: 20px;
+}
+.topbar-right { display: flex; align-items: center; gap: 16px; }
+.live-badge { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--ok); }
+.live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+.clock { font-family: 'DM Mono', monospace; font-size: 18px; font-weight: 500; color: var(--text); }
+
+/* ERROR BAR */
+.error-bar {
+  display: none; background: var(--danger-bg); border-bottom: 1px solid var(--danger);
+  color: var(--danger); font-size: 13px; font-weight: 600; padding: 10px 28px; text-align: center;
+}
+.error-bar.show { display: block; }
+
+/* CONTENT */
+.content { padding: 28px; flex: 1; display: flex; flex-direction: column; gap: 24px; }
+
+/* KPI CARDS */
+.stats-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+.stat-card {
+  background: var(--surface); border-radius: var(--radius); padding: 20px 24px;
+  box-shadow: var(--shadow); border: 1px solid var(--border);
+}
+.stat-label { font-size: 12px; color: var(--text2); margin-bottom: 6px; font-weight: 500; }
+.stat-value { font-size: 42px; font-weight: 700; line-height: 1; margin-bottom: 4px; }
+.stat-sub   { font-size: 11px; color: var(--text3); }
+
+/* SECTION TITLE */
+.section-title { font-size: 15px; font-weight: 700; color: var(--text); }
+
+/* ZONES */
+.zones-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; flex: 1; }
+.zone-card {
+  background: var(--surface); border-radius: var(--radius); padding: 24px 20px;
+  box-shadow: var(--shadow); border: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 16px;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.zone-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(108,99,255,0.12); }
+.zone-header { display: flex; align-items: center; justify-content: space-between; }
+.zone-code {
+  font-size: 12px; font-weight: 700; color: var(--primary);
+  background: var(--primary-light); padding: 4px 12px; border-radius: 20px;
+}
+.zone-pill { font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 20px; }
+.pill-ok     { background: var(--ok-bg);     color: #065f46; }
+.pill-warn   { background: var(--warn-bg);   color: #92400e; }
+.pill-danger { background: var(--danger-bg); color: #991b1b; }
+.zone-name   { font-size: 16px; font-weight: 600; }
+.zone-count  { font-size: 56px; font-weight: 700; line-height: 1; font-family: 'DM Mono', monospace; }
+.zone-cap    { font-size: 13px; color: var(--text2); margin-top: 4px; margin-bottom: 2px; }
+.progress-bar { height: 8px; background: var(--bg); border-radius: 4px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 4px; transition: width 0.6s, background 0.4s; }
+.zone-limit { font-size: 11px; color: var(--warn); font-weight: 600; }
+
+/* SKELETON */
+.skeleton {
+  background: linear-gradient(90deg, var(--border) 25%, var(--bg) 50%, var(--border) 75%);
+  background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: 8px; height: 120px;
+}
+@keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
+/* FOOTER */
+.footer {
+  border-top: 1px solid var(--border); background: var(--surface);
+  padding: 12px 28px; display: flex; align-items: center; justify-content: space-between;
+}
+.footer-meta  { font-size: 12px; color: var(--text3); font-family: 'DM Mono', monospace; }
+.alert-ticker { font-size: 12px; font-weight: 700; color: var(--danger); }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div style="display:flex;align-items:center;gap:14px">
+    <div class="topbar-logo">STAFIM FLUX <span>Écran Zone 1</span></div>
+    <div class="topbar-badge">📍 Réception / Tunnel</div>
+  </div>
+  <div class="topbar-right">
+    <div class="live-badge"><div class="live-dot"></div>EN DIRECT</div>
+    <div class="clock" id="clock">--:--:--</div>
+  </div>
+</div>
+
+<div class="error-bar" id="error-bar">
+  ⚠️ Backend inaccessible — Vérifier que uvicorn tourne sur localhost:8000
+</div>
+
+<div class="content">
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">Véhicules en zone</div>
+      <div class="stat-value" id="stat-vehicles" style="color:var(--primary)">—</div>
+      <div class="stat-sub">actifs sur le site</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Alertes actives</div>
+      <div class="stat-value" id="stat-alerts" style="color:var(--danger)">—</div>
+      <div class="stat-sub">non résolues</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Tags libres</div>
+      <div class="stat-value" id="stat-tags" style="color:var(--ok)">—</div>
+      <div class="stat-sub">disponibles</div>
+    </div>
+  </div>
+
+  <div class="section-title">Zones de service</div>
+
+  <div class="zones-grid" id="zones-grid">
+    <div class="zone-card"><div class="skeleton"></div></div>
+    <div class="zone-card"><div class="skeleton"></div></div>
+    <div class="zone-card"><div class="skeleton"></div></div>
+  </div>
+
+</div>
+
+<div class="footer">
+  <div class="footer-meta" id="last-update">DERNIÈRE MAJ — --:--:--</div>
+  <div class="alert-ticker" id="alert-count"></div>
+  <div class="footer-meta">Rafraîchissement 5s · STAFIM SAV · PFE 2026</div>
+</div>
+
+<script>
+const API = 'http://localhost:8000';
+
+function tick() {
+  document.getElementById('clock').textContent =
+    new Date().toLocaleTimeString('fr-FR', { hour12: false });
+}
+setInterval(tick, 1000); tick();
+
+function pct(occ, cap) { return cap > 0 ? Math.min(100, Math.round(occ / cap * 100)) : 0; }
+function pillClass(p)  { return p >= 100 ? 'pill-danger' : p >= 75 ? 'pill-warn' : 'pill-ok'; }
+function pillText(p)   { return p >= 100 ? 'SATURÉ' : p >= 75 ? 'CHARGÉ' : 'DISPONIBLE'; }
+function fillColor(p)  { return p >= 100 ? 'var(--danger)' : p >= 75 ? 'var(--warn)' : 'var(--ok)'; }
+
+function renderZones(zones) {
+  document.getElementById('zones-grid').innerHTML = zones
+    .filter(z => ['Z1','Z2','Z3'].includes(z.code_zone))
+    .map(z => {
+      const p   = pct(z.occupation_actuelle, z.capacite);
+      const col = fillColor(p);
+      const lim = z.temps_limite_minutes
+        ? `<div class="zone-limit">⏱ Limite : ${z.temps_limite_minutes} min</div>` : '';
+      return `
+        <div class="zone-card">
+          <div class="zone-header">
+            <span class="zone-code">${z.code_zone}</span>
+            <span class="zone-pill ${pillClass(p)}">${pillText(p)}</span>
+          </div>
+          <div class="zone-name">${z.nom_zone}</div>
+          <div>
+            <div class="zone-count" style="color:${col}">${z.occupation_actuelle}</div>
+            <div class="zone-cap">${z.occupation_actuelle} / ${z.capacite} véhicules · ${p}%</div>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" style="width:${p}%;background:${col}"></div>
+          </div>
+          ${lim}
+        </div>`;
+    }).join('');
+}
+
+async function fetchDashboard() {
+  try {
+    const r = await fetch(`${API}/dashboard`);
+    if (!r.ok) throw new Error();
+    const d = await r.json();
+
+    document.getElementById('error-bar').classList.remove('show');
+    document.getElementById('stat-vehicles').textContent = d.vehiculesEnZone ?? '—';
+    document.getElementById('stat-alerts').textContent   = d.alertesActives  ?? '—';
+    document.getElementById('stat-tags').textContent     = d.tagsLibres       ?? '—';
+    document.getElementById('stat-alerts').style.color  =
+      d.alertesActives > 0 ? 'var(--danger)' : 'var(--ok)';
+
+    renderZones(d.zones || []);
+
+    const n = d.alertesActives;
+    document.getElementById('alert-count').textContent =
+      n > 0 ? `🚨 ${n} ALERTE${n > 1 ? 'S' : ''} ACTIVE${n > 1 ? 'S' : ''}` : '';
+    document.getElementById('last-update').textContent =
+      'DERNIÈRE MAJ — ' + new Date().toLocaleTimeString('fr-FR', { hour12: false });
+
+  } catch {
+    document.getElementById('error-bar').classList.add('show');
+  }
+}
+
+fetchDashboard();
+setInterval(fetchDashboard, 5000);
+</script>
+</body>
+</html>
